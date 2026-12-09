@@ -20,7 +20,7 @@ public class Ventana extends JFrame {
 
     private static final long serialVersionUID = 1L;
 
-    // Listas compartidas por toda la aplicación
+    // Listas compartidas por toda la aplicaciï¿½n
     private ArrayList<Socio> listaSocios;
     private ArrayList<Actividad> listaActividades;
     private ArrayList<Reserva> listaReservas;
@@ -33,13 +33,13 @@ public class Ventana extends JFrame {
         listaReservas = new ArrayList<>();
         cargarActividadesIniciales();
 
-        setTitle("sportSanz - Gestión de Centro Deportivo");
+        setTitle("sportSanz - Gestiï¿½n de Centro Deportivo");
         setSize(900, 600);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
 
         crearMenu();
-        crearPestanias(); // pestanias en vez de "pestañas" por la codificación UTF-8, se explica en este vídeo: https://youtu.be/LJ_HY0AKZnM
+        crearPestanias(); // pestanias en vez de "pestaï¿½as" por la codificaciï¿½n UTF-8, se explica en este vï¿½deo: https://youtu.be/LJ_HY0AKZnM
     }
 
     private void cargarActividadesIniciales() {
@@ -62,7 +62,7 @@ public class Ventana extends JFrame {
         JMenuItem itemAcercaDe = new JMenuItem("Acerca de");
         itemAcercaDe.addActionListener(e -> JOptionPane.showMessageDialog(
                 this,
-                "sportSanz - Aplicación de gestión de gimnasio",
+                "sportSanz - Aplicaciï¿½n de gestiï¿½n de gimnasio",
                 "Acerca de",
                 JOptionPane.INFORMATION_MESSAGE));
         menuAyuda.add(itemAcercaDe);
@@ -75,10 +75,10 @@ public class Ventana extends JFrame {
     private void crearPestanias() {
         tabbedPane = new JTabbedPane();
 
-        tabbedPane.addTab("Gestión de Socios", crearPanelProvisional("Panel Socios (Paso 2)"));
+        tabbedPane.addTab("Gestiï¿½n de Socios", new PanelSocios(listaSocios));
         tabbedPane.addTab("Actividades y Reservas", crearPanelProvisional("Panel Reservas (Paso 4)"));
-        tabbedPane.addTab("Gráficas", crearPanelProvisional("Panel Gráficas (Paso 5)"));
-        tabbedPane.addTab("Ocupación", crearPanelProvisional("Panel Ocupación (Paso 6)"));
+        tabbedPane.addTab("Grï¿½ficas", crearPanelProvisional("Panel Grï¿½ficas (Paso 5)"));
+        tabbedPane.addTab("Ocupaciï¿½n", crearPanelProvisional("Panel Ocupaciï¿½n (Paso 6)"));
 
         add(tabbedPane, BorderLayout.CENTER);
     }
