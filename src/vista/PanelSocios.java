@@ -37,11 +37,8 @@ public class PanelSocios extends JPanel {
         setBorder(BorderFactory.createEmptyBorder(15, 15, 15, 15));
         
         inicializarFormularioYBotones();
-        inicilizarTabla();
+        inicializarTabla();
         configSeleccionTabla();
-
-        // Dato de prueba para verificar que al hacer click en la fila suben los datos al formulario ya que todavía no hemos programado el dar de alta
-        dlmModeloTabla.addRow(new Object[]{"Antonio", "Sanz", "600123456", 19, "Estudiante"});
     }
 
     private void inicializarFormularioYBotones() {
@@ -79,6 +76,9 @@ public class PanelSocios extends JPanel {
 
         // hoy solo programamos el botón Limpiar, usaremos el lambda para ahorrarnos toda la movida del run
         btnLimpiar.addActionListener(e -> limpiarFormulario());
+        btnAlta.addActionListener(e -> darDeAlta());
+        btnModificar.addActionListener(e -> modificarSocio());
+        btnEliminar.addActionListener(e -> eliminarSocio());
 
         // añadios al panel pero quiero mirar a ver si puedo hacerlo de alguna manera con un for:each
         panelBotones.add(btnAlta);
@@ -93,6 +93,152 @@ public class PanelSocios extends JPanel {
         add(panelSuperior, BorderLayout.NORTH);
     }
 
+    private void eliminarSocio() {
+        int fila = tablaSocios.getSelectedRow();
+        if (fila == -1) { // Si no ha seleccionado ninguna tabla
+            JOptionPane.showMessageDialog(this,
+                    "Selecciona primero un socio de la tabla para eliminarlo.",
+                    "Ningún socio seleccionado",
+                    JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        Socio socioSeleccionado = socios.get(fila);
+        int confirmacion = JOptionPane.showConfirmDialog(this,
+                "¿Estás seguro que quieres eliminar a " + socioSeleccionado.getNombreCompleto() + "?",
+                "Confirmar eliminación",
+                JOptionPane.YES_NO_OPTION);
+
+        if (confirmacion == JOptionPane.YES_OPTION) {
+            socios.remove(fila);
+            actualizarTabla();
+            limpiarFormulario();
+        }
+    }
+
+    private void modificarSocio() {
+        int fila = tablaSocios.getSelectedRow();
+        if (fila == -1) {
+            JOptionPane.showMessageDialog(this,
+                    "Selecciona primero un socio de la tabla para modificarlo.",
+                    "Ningún socio seleccionado",
+                    JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        String nombre = txtNombre.getText().trim();
+        String apellidos = txtApellidos.getText().trim();
+        String telefono = txtTelefono.getText().trim();
+        String edadTexto = txtEdad.getText().trim();
+        Object selectedItem = comboBoxCuota.getSelectedItem(); // objeto para que no se queje
+        assert selectedItem != null;
+        String cuota = selectedItem.toString();
+
+        if (nombre.isEmpty() || apellidos.isEmpty() || telefono.isEmpty() || edadTexto.isEmpty()) {
+            JOptionPane.showMessageDialog(this,
+                    "Todos los campos son obligatorios.",
+                    "Error de validación",
+                    JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+
+        int edad;
+        try {
+            edad = Integer.parseInt(edadTexto);
+            if (edad <= 0) {
+                JOptionPane.showMessageDialog(this, "La edad tiene que ser mayor que 0");
+                return;
+            }
+        } catch (NumberFormatException ex) {
+            JOptionPane.showMessageDialog(this,
+                    "La edad debe ser un número entero mayor que 0.",
+                    "Edad no válida",
+                    JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+
+        // fila pasará a ser el indiceIgnorado para que así pueda tener sus propios datos
+        String nombreCompleto = nombre + " " + apellidos;
+        if (existeDuplicado(telefono, nombreCompleto, fila)) {
+            JOptionPane.showMessageDialog(this,
+                    "Ya existe otro socio con ese teléfono o nombre completo.",
+                    "Socio duplicado",
+                    JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+
+        // actualizamos el objeto socio que tenemos en la lista
+        Socio socioEditado = socios.get(fila);
+        socioEditado.setNombre(nombre);
+        socioEditado.setApellidos(apellidos);
+        socioEditado.setTelefono(telefono);
+        socioEditado.setEdad(edad);
+        socioEditado.setTipoCuota(cuota);
+
+        actualizarTabla();
+        limpiarFormulario();
+
+        JOptionPane.showMessageDialog(this,
+                "Datos del socio actualizados.",
+                "Modificación completada",
+                JOptionPane.INFORMATION_MESSAGE);
+    }
+
+    private void darDeAlta() {
+        String nombre = txtNombre.getText().trim();
+        String apellidos = txtApellidos.getText().trim();
+        String telefono = txtTelefono.getText().trim();
+        String edadTexto = txtEdad.getText().trim();
+        Object selectedItem = comboBoxCuota.getSelectedItem(); // asignamos el combobox como un objeto porque si no nos llora el inteliij
+        assert selectedItem != null;
+        String cuota = selectedItem.toString();
+
+
+        // Primero de eveyrthing, (no ponemos la palabra en español porque salta error al compilar) validamos si hay campos
+        if (nombre.isEmpty() || apellidos.isEmpty() || telefono.isEmpty() || edadTexto.isEmpty()) { // si el usuario no rellena uno de los campos salta el trigger
+            JOptionPane.showMessageDialog(this,
+                    "Rellenar todos los campos es obligatorio.",
+                    "Error de validación",
+                    JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+
+        // Ahora validamos que la edad sea un número y que esté en positiva, no va a tener la persona años negativos xd
+        int edad;
+        try {
+            edad = Integer.parseInt(edadTexto); // Parseamos como un int el String
+            if (edad <= 0) {
+                throw new NumberFormatException();
+            }
+        } catch (NumberFormatException ex) {
+            JOptionPane.showMessageDialog(this,
+                    "La edad debe ser un número entero mayor que 0.",
+                    "Edad no válida",
+                    JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+
+        // Luego comprobamos los duplicados, ponemos -1 para que no ignore ningún indice de nuestros datos
+        String nombreCompleto = nombre + " " + apellidos;
+        if (existeDuplicado(telefono, nombreCompleto, -1)) {
+            JOptionPane.showMessageDialog(this,
+                    "Ya existe un socio con ese teléfono o nombre completo, introduzca otro, por favor",
+                    "Socio duplicado",
+                    JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+
+        // Guardamos los datos, refrescamos la tabla, y luego la limpiamos
+        socios.add(new Socio(nombre, apellidos, telefono, edad, cuota));
+        actualizarTabla();
+        limpiarFormulario();
+
+        JOptionPane.showMessageDialog(this,
+                "Socio dado de alta correctamente.",
+                "Alta completada",
+                JOptionPane.INFORMATION_MESSAGE);
+    }
+
     private void limpiarFormulario() {
         txtNombre.setText("");
         txtApellidos.setText("");
@@ -102,7 +248,7 @@ public class PanelSocios extends JPanel {
         tablaSocios.clearSelection();
     }
 
-    private void inicilizarTabla() {
+    private void inicializarTabla() {
         String[] columnas = {"Nombre", "Apellidos", "Teléfono", "Edad", "Tipo de Cuota"};
 
         // sobreescribimos el método isCelleditable para que no se pueda editar en la celda
@@ -146,4 +292,32 @@ public class PanelSocios extends JPanel {
             }
         });
     }
+
+    private void actualizarTabla() {
+        dlmModeloTabla.setRowCount(0); // borramos las filas visuales
+        // con un foreach recorremos toda la tabla de socios
+        for (Socio s : socios) {
+            dlmModeloTabla.addRow(new Object[]{
+                    s.getNombre(),
+                    s.getApellidos(),
+                    s.getTelefono(),
+                    s.getEdad(),
+                    s.getTipoCuota()
+            });
+        }
+    }
+    private boolean existeDuplicado(String telefono, String nombreCompleto, int indiceIgnorado) {
+        for (int i = 0; i < socios.size(); i++) {
+            if (i == indiceIgnorado) { // cuando modifiquemos comprobamos si estamos en la posición del socio que estamos editando para, así, poder saltarlo
+                continue;
+            }
+            Socio s = socios.get(i);
+            if (s.getTelefono().equalsIgnoreCase(telefono) || s.getNombreCompleto().equalsIgnoreCase(nombreCompleto)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+
 }
