@@ -7,7 +7,7 @@ Aplicación de escritorio desarrollada en **Java Swing** para la gestión diaria
 ### 1. Clonar el repositorio
 
 ```bash
-git clone <URL_DE_TU_REPOSITORIO>
+git clone https://github.com/Etarby07/SportMontessori.git
 cd "Sports Montessori"
 ```
 
