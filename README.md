@@ -38,37 +38,38 @@ java -cp bin Main
 
 ## Estructura del proyecto
 
-El proyecto está organizado separando los datos de la interfaz gráfica:
+El proyecto está organizado separando los datos, la interfaz gráfica y las utilidades comunes:
 
 - `model/`: Clases base de datos (`Socio`, `Actividad`, `Reserva`).
-- `view/`: Ventana principal (`MainFrame` con `JMenuBar` y `JTabbedPane`) y los paneles de cada pestaña.
+- `view/`: Ventana principal (`MainFrame` con `JMenuBar` y `JTabbedPane`) y los paneles de cada pestaña (`PanelSocios`, etc.).
 - `ui/`: Componentes gráficos personalizados (`PanelGraficas` con `Graphics2D` y `PanelOcupacion` con `javax.swing.Timer`).
+- `utils/`: Clases auxiliares reutilizables en toda la interfaz, como `Avisos` para centralizar los cuadros de diálogo (`JOptionPane`) de información, advertencia, error y confirmación.
 
 ## Funcionalidades por pestaña
 
 1. **Gestión de socios:**
-  - Formulario de alta, edición y baja (CRUD) con campos de nombre, apellidos, teléfono, edad y tipo de cuota (`Básica`, `Completa`, `Estudiante`).
-  - Tabla (`JTable`) sincronizada: al hacer clic en una fila se cargan los datos en el formulario.
-  - Validación de campos vacíos, formato numérico de edad y control de duplicados por teléfono o nombre completo.
+   - Formulario de alta, edición y baja (CRUD) con campos de nombre, apellidos, teléfono, edad y tipo de cuota (`Básica`, `Completa`, `Estudiante`).
+   - Tabla (`JTable`) sincronizada: al hacer clic en una fila se cargan los datos en el formulario.
+   - Validación centralizada de campos vacíos, formato numérico de edad, control de duplicados por teléfono o nombre completo y avisos mediante `utils.Avisos`.
 
 2. **Actividades y reservas:**
-  - Listado precargado de actividades con su aforo máximo definido.
-  - Registro de reservas vinculando socio, actividad, día de la semana (Lunes a Domingo) y número de plazas.
-  - Control de aforo antes de confirmar la reserva con avisos mediante `JOptionPane`.
+   - Listado precargado de actividades con su aforo máximo definido.
+   - Registro de reservas vinculando socio, actividad, día de la semana (Lunes a Domingo) y número de plazas.
+   - Control de aforo antes de confirmar la reserva con avisos mediante `utils.Avisos`.
 
 3. **Gráficas (`Graphics2D`):**
-  - Dibujo dinámico de estadísticas de reservas (barras horizontales por actividad / evolución por día) usando `paintComponent`.
-  - Repintado automático en tiempo real al crear o eliminar reservas.
+   - Dibujo dinámico de estadísticas de reservas (barras horizontales por actividad / evolución por día) usando `paintComponent`.
+   - Repintado automático en tiempo real al crear o eliminar reservas.
 
 4. **Ocupación (`Timer`):**
-  - Selector de actividad con barra de progreso vertical animada mediante `javax.swing.Timer`.
-  - Cambio dinámico de color según el porcentaje de ocupación (verde < 50%, naranja 50%–80%, rojo > 80%).
+   - Selector de actividad con barra de progreso vertical animada mediante `javax.swing.Timer`.
+   - Cambio dinámico de color según el porcentaje de ocupación (verde < 50%, naranja 50%–80%, rojo > 80%).
 
 ## Plan de desarrollo (Hitos y commits)
 
-- [ ] **Paso 1:** Creación del proyecto `sportSanz`, modelos (`Socio`, `Actividad`, `Reserva`) y ventana principal con pestañas.
-- [ ] **Paso 2:** Diseño de la pestaña de Socios, tabla `JTable` y selección de filas.
-- [ ] **Paso 3:** Lógica CRUD de socios y validaciones de campos/duplicados.
+- [x] **Paso 1:** Creación del proyecto `sportSanz`, modelos (`Socio`, `Actividad`, `Reserva`) y ventana principal con pestañas.
+- [x] **Paso 2:** Diseño de la pestaña de Socios, tabla `JTable` y selección de filas.
+- [x] **Paso 3:** Lógica CRUD de socios, validaciones de campos/duplicados y centralización de diálogos en `utils.Avisos`.
 - [ ] **Paso 4:** Catálogo de actividades, formulario de reservas y control de aforo.
 - [ ] **Paso 5:** Implementación del panel de gráficas con `Graphics2D` y actualización automática.
 - [ ] **Paso 6:** Barra vertical animada de ocupación con `Timer` y cambio de colores por umbral.

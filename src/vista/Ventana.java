@@ -33,7 +33,7 @@ public class Ventana extends JFrame {
         listaReservas = new ArrayList<>();
         cargarActividadesIniciales();
 
-        setTitle("sportSanz - Gesti�n de Centro Deportivo");
+        setTitle("sportSanz - Gestion de Centro Deportivo");
         setSize(900, 600);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
@@ -62,7 +62,7 @@ public class Ventana extends JFrame {
         JMenuItem itemAcercaDe = new JMenuItem("Acerca de");
         itemAcercaDe.addActionListener(e -> JOptionPane.showMessageDialog(
                 this,
-                "sportSanz - Aplicaci�n de gesti�n de gimnasio",
+                "sportSanz - Aplicacion de gestion de gimnasio",
                 "Acerca de",
                 JOptionPane.INFORMATION_MESSAGE));
         menuAyuda.add(itemAcercaDe);
@@ -75,10 +75,10 @@ public class Ventana extends JFrame {
     private void crearPestanias() {
         tabbedPane = new JTabbedPane();
 
-        tabbedPane.addTab("Gesti�n de Socios", new PanelSocios(listaSocios));
+        tabbedPane.addTab("Gestion de Socios", new PanelSocios(listaSocios));
         tabbedPane.addTab("Actividades y Reservas", crearPanelProvisional("Panel Reservas (Paso 4)"));
-        tabbedPane.addTab("Gr�ficas", crearPanelProvisional("Panel Gr�ficas (Paso 5)"));
-        tabbedPane.addTab("Ocupaci�n", crearPanelProvisional("Panel Ocupaci�n (Paso 6)"));
+        tabbedPane.addTab("Graficas", crearPanelProvisional("Panel Graficas (Paso 5)"));
+        tabbedPane.addTab("Ocupacion", crearPanelProvisional("Panel Ocupacion (Paso 6)"));
 
         add(tabbedPane, BorderLayout.CENTER);
     }
