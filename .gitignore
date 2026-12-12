@@ -1,17 +1,16 @@
-@"
 # Archivos compilados de Java
 *.class
 bin/
 out/
 build/
 
-# IntelliJ IDEA (para no dejar rastro del IDE)
+# IntelliJ IDEA
 .idea/
 *.iml
 *.iws
 *.ipr
 
-# Metadatos locales temporales de Eclipse (mantiene .project y .classpath)
+# Metadatos locales de Eclipse
 .metadata/
 .recommenders/
 *.tmp
@@ -21,4 +20,3 @@ build/
 # Sistema operativo
 .DS_Store
 Thumbs.db
-"@ | Set-Content -Encoding UTF8 .gitignore
