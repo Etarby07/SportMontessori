@@ -29,6 +29,7 @@ public class Ventana extends JFrame {
 
     private JTabbedPane tabbedPane;
     private PanelReservas panelReservas;
+    private PanelGraficas panelGraficas;
 
     public Ventana() {
         listaSocios = new ArrayList<>();
@@ -79,18 +80,20 @@ public class Ventana extends JFrame {
 
         PanelSocios panelSocios = new PanelSocios(listaSocios);
         panelReservas = new PanelReservas(listaSocios, listaActividades, listaReservas);
+        panelGraficas = new PanelGraficas(listaActividades, listaReservas);
 
         tabbedPane.addTab("Gestion de Socios", panelSocios);
         tabbedPane.addTab("Actividades y Reservas", panelReservas);
-        tabbedPane.addTab("Graficas", crearPanelProvisional("Panel Graficas (Paso 5)"));
+        tabbedPane.addTab("Graficas", panelGraficas);
         tabbedPane.addTab("Ocupacion", crearPanelProvisional("Panel Ocupacion (Paso 6)"));
 
-        // Cuando cambiamos a la pestaña de reservas recargamos el combo con los socios actuales
         tabbedPane.addChangeListener(new ChangeListener() {
             @Override
             public void stateChanged(ChangeEvent e) {
                 if (tabbedPane.getSelectedComponent() == panelReservas) {
                     panelReservas.cargarComboSocios();
+                } else if (tabbedPane.getSelectedComponent() == panelGraficas) {
+                    panelGraficas.repaint();
                 }
             }
         });
