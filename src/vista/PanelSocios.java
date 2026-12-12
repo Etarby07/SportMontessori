@@ -3,27 +3,19 @@ package vista;
 import modelo.Socio;
 import utils.Avisos;
 
-import javax.swing.BorderFactory;
-import javax.swing.JButton;
-import javax.swing.JComboBox;
-import javax.swing.JLabel;
-import javax.swing.JPanel;
-import javax.swing.JScrollPane;
-import javax.swing.JTable;
-import javax.swing.JTextField;
-import javax.swing.ListSelectionModel;
+import javax.swing.*;
+import javax.swing.event.ListSelectionEvent;
+import javax.swing.event.ListSelectionListener;
 import javax.swing.table.DefaultTableModel;
-import java.awt.BorderLayout;
-import java.awt.Component;
-import java.awt.FlowLayout;
-import java.awt.GridLayout;
+import java.awt.*;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
 import java.util.List;
 
 public class PanelSocios extends JPanel {
-    private static final long serialVersionUID = 1L;
+    private static final long serialVersionUID = 1L; // lo ponemos para que así que no se nos queje el Intel
     private static final String[] TIPOS_CUOTA = {"Básica", "Completa", "Estudiante"};
     private static final int SIN_SELECCION = -1;
-
     private final List<Socio> socios;
 
     private JTextField txtNombre;
@@ -45,20 +37,20 @@ public class PanelSocios extends JPanel {
         setLayout(new BorderLayout(10, 10));
         setBorder(BorderFactory.createEmptyBorder(15, 15, 15, 15));
 
-        inicializarFormularioYBotones();
-        inicializarTabla();
-        configurarSeleccionTabla();
+        crearFormulario();
+        crearTabla();
+        eventosTabla();
         actualizarTabla();
     }
 
-    private void inicializarFormularioYBotones() {
+    private void crearFormulario() {
         JPanel panelSuperior = new JPanel(new BorderLayout(10, 10));
-        panelSuperior.add(crearPanelCampos(), BorderLayout.CENTER);
+        panelSuperior.add(crearPanelDeCampos(), BorderLayout.CENTER);
         panelSuperior.add(crearPanelBotones(), BorderLayout.SOUTH);
         add(panelSuperior, BorderLayout.NORTH);
     }
 
-    private JPanel crearPanelCampos() {
+    private JPanel crearPanelDeCampos() {
         JPanel panelCampos = new JPanel(new GridLayout(5, 2, 8, 8));
         panelCampos.setBorder(BorderFactory.createTitledBorder("Datos del socio"));
 
@@ -68,18 +60,18 @@ public class PanelSocios extends JPanel {
         txtEdad = new JTextField();
         comboBoxCuota = new JComboBox<>(TIPOS_CUOTA);
 
-        agregarCampo(panelCampos, "Nombre:", txtNombre);
-        agregarCampo(panelCampos, "Apellidos:", txtApellidos);
-        agregarCampo(panelCampos, "Teléfono:", txtTelefono);
-        agregarCampo(panelCampos, "Edad:", txtEdad);
-        agregarCampo(panelCampos, "Tipo de cuota:", comboBoxCuota);
+        panelCampos.add(new JLabel("Nombre:"));
+        panelCampos.add(txtNombre);
+        panelCampos.add(new JLabel("Apellidos:"));
+        panelCampos.add(txtApellidos);
+        panelCampos.add(new JLabel("Teléfono:"));
+        panelCampos.add(txtTelefono);
+        panelCampos.add(new JLabel("Edad:"));
+        panelCampos.add(txtEdad);
+        panelCampos.add(new JLabel("Tipo de cuota:"));
+        panelCampos.add(comboBoxCuota);
 
         return panelCampos;
-    }
-
-    private void agregarCampo(JPanel panel, String etiqueta, Component campo) {
-        panel.add(new JLabel(etiqueta));
-        panel.add(campo);
     }
 
     private JPanel crearPanelBotones() {
@@ -90,71 +82,95 @@ public class PanelSocios extends JPanel {
         btnEliminar = new JButton("Eliminar");
         btnLimpiar = new JButton("Limpiar Campos");
 
-        btnAlta.addActionListener(e -> darDeAlta());
-        btnModificar.addActionListener(e -> modificarSocio());
-        btnEliminar.addActionListener(e -> eliminarSocio());
-        btnLimpiar.addActionListener(e -> limpiarFormulario());
+        btnAlta.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                darDeAlta();
+            }
+        });
 
-        for (JButton boton : List.of(btnAlta, btnModificar, btnEliminar, btnLimpiar)) {
-            panelBotones.add(boton);
-        }
+        btnModificar.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                modificarSocio();
+            }
+        });
+
+        btnEliminar.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                eliminarSocio();
+            }
+        });
+
+        btnLimpiar.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                limpiarFormulario();
+            }
+        });
+
+        panelBotones.add(btnAlta);
+        panelBotones.add(btnModificar);
+        panelBotones.add(btnEliminar);
+        panelBotones.add(btnLimpiar);
 
         return panelBotones;
     }
 
     private void eliminarSocio() {
         int fila = tablaSocios.getSelectedRow();
-        if (fila == SIN_SELECCION) { // Si no ha seleccionado ninguna tabla
+        if (fila == SIN_SELECCION) { // Si no ha seleccionado ninguna fila
             Avisos.mostrarAdvertencia(this, "Ningún socio seleccionado", "Selecciona primero un socio de la tabla para eliminarlo.");
-            return;
-        }
-
-        Socio socioSeleccionado = socios.get(fila);
-        if (Avisos.confirmar(this, "Confirmar eliminación", "¿Estás seguro que quieres eliminar a " + socioSeleccionado.getNombreCompleto() + "?")) {
-            socios.remove(fila);
-            actualizarTabla();
-            limpiarFormulario();
+        } else {
+            Socio socioSeleccionado = socios.get(fila);
+            if (Avisos.confirmar(this, "Confirmar eliminación", "¿Estás seguro que quieres eliminar a " + socioSeleccionado.getNombreCompleto() + "?")) {
+                socios.remove(fila);
+                actualizarTabla();
+                limpiarFormulario();
+            }
         }
     }
 
     private void modificarSocio() {
         int fila = tablaSocios.getSelectedRow();
-        if (fila == SIN_SELECCION) { // Si el user no ha seleccionado ninguna tabla
+        if (fila == SIN_SELECCION) { // Si el user no ha seleccionado ninguna fila
             Avisos.mostrarAdvertencia(this, "Ningún socio seleccionado", "Selecciona primero un socio de la tabla.");
             return;
         }
 
-        Socio actualizado = leerYValidarSocio(fila);
-        if (actualizado == null) return;
-
-        socios.set(fila, actualizado);
-        actualizarTabla();
-        limpiarFormulario();
-        Avisos.mostrarInfo(this, "Modificación completada", "Datos del socio actualizados.");
+        Socio actualizado = validarDatos(fila);
+        if (actualizado != null) {
+            socios.set(fila, actualizado);
+            actualizarTabla();
+            limpiarFormulario();
+            Avisos.mostrarInfo(this, "Modificación completada", "Datos del socio actualizados.");
+        }
     }
 
     private void darDeAlta() {
-        Socio nuevoSocio = leerYValidarSocio();
-        if (nuevoSocio == null) return;
-
-        socios.add(nuevoSocio);
-        actualizarTabla();
-        limpiarFormulario();
-        Avisos.mostrarInfo(this, "Alta completada", "Socio dado de alta correctamente.");
+        Socio nuevoSocio = validarDatos(SIN_SELECCION);
+        if (nuevoSocio != null) {
+            socios.add(nuevoSocio);
+            actualizarTabla();
+            limpiarFormulario();
+            Avisos.mostrarInfo(this, "Alta completada", "Socio dado de alta correctamente.");
+        }
     }
 
     private void limpiarFormulario() {
-        for (JTextField campo : List.of(txtNombre, txtApellidos, txtTelefono, txtEdad)) { // cambiamos los .setText por un for:each que queda más limpio
-            campo.setText("");
-        }
+        txtNombre.setText("");
+        txtApellidos.setText("");
+        txtTelefono.setText("");
+        txtEdad.setText("");
         comboBoxCuota.setSelectedIndex(0);
         tablaSocios.clearSelection();
     }
 
-    private void inicializarTabla() {
+    private void crearTabla() {
         String[] columnas = {"Nombre", "Apellidos", "Teléfono", "Edad", "Tipo de Cuota"};
 
-        // sobreescribimos el método isCelleditable para que no se pueda editar en la celda
+        // sobreescribimos el método isCellEditable para que no se pueda editar en la celda
         dlmModeloTabla = new DefaultTableModel(columnas, 0) {
             private static final long serialVersionUID = 1L;
 
@@ -177,26 +193,29 @@ public class PanelSocios extends JPanel {
         add(scrollPane, BorderLayout.CENTER);
     }
 
-    private void configurarSeleccionTabla() {
-        tablaSocios.getSelectionModel().addListSelectionListener(e -> {
-            // Sin esto, el evento saltaría al pulsar y al soltar el ratón.
-            if (e.getValueIsAdjusting()) return;
-
-            int filaSeleccionada = tablaSocios.getSelectedRow();
-            if (filaSeleccionada == SIN_SELECCION) return;
-
-            Socio socio = socios.get(filaSeleccionada);
-            txtNombre.setText(socio.getNombre());
-            txtApellidos.setText(socio.getApellidos());
-            txtTelefono.setText(socio.getTelefono());
-            txtEdad.setText(String.valueOf(socio.getEdad()));
-            comboBoxCuota.setSelectedItem(socio.getTipoCuota());
+    private void eventosTabla() {
+        tablaSocios.getSelectionModel().addListSelectionListener(new ListSelectionListener() {
+            @Override
+            public void valueChanged(ListSelectionEvent e) {
+                // Sin esto, el evento saltaría al pulsar y al soltar el ratón.
+                if (!e.getValueIsAdjusting()) {
+                    int filaSeleccionada = tablaSocios.getSelectedRow();
+                    if (filaSeleccionada != SIN_SELECCION) {
+                        Socio socio = socios.get(filaSeleccionada);
+                        txtNombre.setText(socio.getNombre());
+                        txtApellidos.setText(socio.getApellidos());
+                        txtTelefono.setText(socio.getTelefono());
+                        txtEdad.setText(String.valueOf(socio.getEdad()));
+                        comboBoxCuota.setSelectedItem(socio.getTipoCuota());
+                    }
+                }
+            }
         });
     }
 
     private void actualizarTabla() {
         dlmModeloTabla.setRowCount(0); // borramos las filas visuales
-        // con un foreach recorremos toda la tabla de socios
+        // con un foreach recorremos toda la lista de socios
         for (Socio socio : socios) {
             dlmModeloTabla.addRow(new Object[]{
                     socio.getNombre(),
@@ -207,23 +226,21 @@ public class PanelSocios extends JPanel {
             });
         }
     }
+
     private boolean existeDuplicado(String telefono, String nombreCompleto, int indiceIgnorado) {
         for (int i = 0; i < socios.size(); i++) {
-            if (i == indiceIgnorado) continue; // cuando modifiquemos comprobamos si estamos en la posición del socio que estamos editando para, así, poder saltarlo
-
-            Socio socio = socios.get(i);
-            if (socio.getTelefono().equalsIgnoreCase(telefono) ||
-                    socio.getNombreCompleto().equalsIgnoreCase(nombreCompleto)) {
-                return true;
+            if (i != indiceIgnorado) { // saltamos el socio que estamos editando en ese momento
+                Socio socio = socios.get(i);
+                if (socio.getTelefono().equalsIgnoreCase(telefono) ||
+                        socio.getNombreCompleto().equalsIgnoreCase(nombreCompleto)) {
+                    return true;
+                }
             }
         }
         return false;
     }
-    private Socio leerYValidarSocio() {
-        return leerYValidarSocio(SIN_SELECCION);
-    }
 
-    private Socio leerYValidarSocio(int indiceIgnorado) {
+    private Socio validarDatos(int indiceIgnorado) {
         String nombre = txtNombre.getText().trim();
         String apellidos = txtApellidos.getText().trim();
         String telefono = txtTelefono.getText().trim();
@@ -235,9 +252,16 @@ public class PanelSocios extends JPanel {
             return null;
         }
 
-        Integer edad = parsearEdadValida(edadTexto);
-        if (edad == null) {
-            Avisos.mostrarError(this, "Edad no válida", "La edad debe ser un número entero mayor que 0.");
+        int edad = -1;
+        try {
+            edad = Integer.parseInt(edadTexto);
+        } catch (NumberFormatException ex) {
+            Avisos.mostrarError(this, "Edad no válida", "La edad debe ser un número entero.");
+            return null;
+        }
+
+        if (edad <= 0) {
+            Avisos.mostrarError(this, "Edad no válida", "La edad debe ser mayor que 0.");
             return null;
         }
 
@@ -248,14 +272,5 @@ public class PanelSocios extends JPanel {
         }
 
         return new Socio(nombre, apellidos, telefono, edad, cuota);
-    }
-
-    private Integer parsearEdadValida(String edadTexto) {
-        try {
-            int edad = Integer.parseInt(edadTexto);
-            return edad > 0 ? edad : null;
-        } catch (NumberFormatException ex) {
-            return null;
-        }
     }
 }

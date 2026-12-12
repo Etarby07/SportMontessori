@@ -17,6 +17,6 @@ public class Actividad {
 
     @Override
     public String toString() {
-        return nombre + " (Máx: " + aforoMaximo + ")";
+        return nombre + " (Max: " + aforoMaximo + ")";
     }
 }

@@ -7,25 +7,28 @@ import javax.swing.JLabel;
 import javax.swing.JMenu;
 import javax.swing.JMenuBar;
 import javax.swing.JMenuItem;
-import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JTabbedPane;
 import javax.swing.SwingConstants;
+import javax.swing.event.ChangeEvent;
+import javax.swing.event.ChangeListener;
 
 import modelo.Actividad;
 import modelo.Reserva;
 import modelo.Socio;
+import utils.Avisos;
 
 public class Ventana extends JFrame {
 
     private static final long serialVersionUID = 1L;
 
-    // Listas compartidas por toda la aplicaci�n
+    // Listas compartidas por toda la aplicación
     private ArrayList<Socio> listaSocios;
     private ArrayList<Actividad> listaActividades;
     private ArrayList<Reserva> listaReservas;
 
     private JTabbedPane tabbedPane;
+    private PanelReservas panelReservas;
 
     public Ventana() {
         listaSocios = new ArrayList<>();
@@ -39,7 +42,7 @@ public class Ventana extends JFrame {
         setLocationRelativeTo(null);
 
         crearMenu();
-        crearPestanias(); // pestanias en vez de "pesta�as" por la codificaci�n UTF-8, se explica en este v�deo: https://youtu.be/LJ_HY0AKZnM
+        crearPestanias(); // pestanias en vez de "pestañas" por la codificación UTF-8, se explica en este vídeo: https://youtu.be/LJ_HY0AKZnM
     }
 
     private void cargarActividadesIniciales() {
@@ -60,11 +63,10 @@ public class Ventana extends JFrame {
 
         JMenu menuAyuda = new JMenu("Ayuda");
         JMenuItem itemAcercaDe = new JMenuItem("Acerca de");
-        itemAcercaDe.addActionListener(e -> JOptionPane.showMessageDialog(
+        itemAcercaDe.addActionListener(e -> Avisos.mostrarInfo(
                 this,
-                "sportSanz - Aplicacion de gestion de gimnasio",
                 "Acerca de",
-                JOptionPane.INFORMATION_MESSAGE));
+                "sportSanz - Aplicacion de gestion de gimnasio"));
         menuAyuda.add(itemAcercaDe);
 
         menuBar.add(menuArchivo);
@@ -75,10 +77,23 @@ public class Ventana extends JFrame {
     private void crearPestanias() {
         tabbedPane = new JTabbedPane();
 
-        tabbedPane.addTab("Gestion de Socios", new PanelSocios(listaSocios));
-        tabbedPane.addTab("Actividades y Reservas", crearPanelProvisional("Panel Reservas (Paso 4)"));
+        PanelSocios panelSocios = new PanelSocios(listaSocios);
+        panelReservas = new PanelReservas(listaSocios, listaActividades, listaReservas);
+
+        tabbedPane.addTab("Gestion de Socios", panelSocios);
+        tabbedPane.addTab("Actividades y Reservas", panelReservas);
         tabbedPane.addTab("Graficas", crearPanelProvisional("Panel Graficas (Paso 5)"));
         tabbedPane.addTab("Ocupacion", crearPanelProvisional("Panel Ocupacion (Paso 6)"));
+
+        // Cuando cambiamos a la pestaña de reservas recargamos el combo con los socios actuales
+        tabbedPane.addChangeListener(new ChangeListener() {
+            @Override
+            public void stateChanged(ChangeEvent e) {
+                if (tabbedPane.getSelectedComponent() == panelReservas) {
+                    panelReservas.cargarComboSocios();
+                }
+            }
+        });
 
         add(tabbedPane, BorderLayout.CENTER);
     }
