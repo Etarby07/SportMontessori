@@ -189,16 +189,16 @@ public class Ventana extends JFrame {
 
         // Pon aquí el nombre exacto de tus archivos: prefijo_nombrecancion_autorcancion.wav
         if (pestania == 0) {
-            rutaAudio = "audios/socios_NombreCancion_AutorCancion.wav";
+            rutaAudio = "audios/socios_Scared_HalfAnOrange.wav";
             rutaPortada = "audios/socios.png";
         } else if (pestania == 1) {
-            rutaAudio = "audios/reservas_NombreCancion_AutorCancion.wav";
+            rutaAudio = "audios/reservas_PeopleWatching_SamFender.wav";
             rutaPortada = "audios/reservas.png";
         } else if (pestania == 2) {
-            rutaAudio = "audios/graficas_NombreCancion_AutorCancion.wav";
+            rutaAudio = "audios/graficas_HappyXmas_JohnLennon.wav";
             rutaPortada = "audios/graficas.png";
         } else if (pestania == 3) {
-            rutaAudio = "audios/ocupacion_NombreCancion_AutorCancion.wav";
+            rutaAudio = "audios/ocupacion_MtWhateverest_TheF16s.wav";
             rutaPortada = "audios/ocupacion.png";
         }
 

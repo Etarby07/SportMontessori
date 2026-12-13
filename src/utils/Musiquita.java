@@ -23,6 +23,8 @@ public class Musiquita {
                 clipActual.open(audioStream);
                 clipActual.loop(Clip.LOOP_CONTINUOUSLY);
                 clipActual.start();
+            } else {
+                System.err.println("No se encuentra el archivo: " + archivo.getAbsolutePath());
             }
         } catch (UnsupportedAudioFileException | IOException | LineUnavailableException ex) {
             System.err.println("Error de audio: " + ex.getMessage()); // usamos err, para que salga en rojo en la consola en vez de el syso de toda la vida

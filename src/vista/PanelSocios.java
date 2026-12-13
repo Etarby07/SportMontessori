@@ -168,7 +168,7 @@ public class PanelSocios extends JPanel {
     }
 
     private void crearTabla() {
-        String[] columnas = {"Nombre", "Apellidos", "Teléfono", "Edad", "Tipo de Cuota"};
+        String[] columnas = {"Nombre", "Apellidos", "Telefono", "Edad", "Tipo de Cuota"};
 
         // sobreescribimos el método isCellEditable para que no se pueda editar en la celda
         dlmModeloTabla = new DefaultTableModel(columnas, 0) {

@@ -52,7 +52,7 @@ public class PanelGraficas extends JPanel {
         if (maxPlazas == 0) {
             g2d.setColor(Color.GRAY);
             g2d.setFont(new Font("Arial", Font.ITALIC, 14));
-            g2d.drawString("Aun no hay reservas registradas para mostrar estadísticas.", 40, 100);
+            g2d.drawString("Aun no hay reservas registradas para mostrar estadisticas.", 40, 100);
             return;
         }
 
