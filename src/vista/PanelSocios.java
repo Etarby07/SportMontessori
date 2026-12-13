@@ -14,7 +14,7 @@ import java.util.List;
 
 public class PanelSocios extends JPanel {
     private static final long serialVersionUID = 1L; // lo ponemos para que así que no se nos queje el Intel
-    private static final String[] TIPOS_CUOTA = {"Básica", "Completa", "Estudiante"};
+    private static final String[] TIPOS_CUOTA = {"Basica", "Completa", "Estudiante"};
     private static final int SIN_SELECCION = -1;
     private final List<Socio> socios;
 
@@ -64,7 +64,7 @@ public class PanelSocios extends JPanel {
         panelCampos.add(txtNombre);
         panelCampos.add(new JLabel("Apellidos:"));
         panelCampos.add(txtApellidos);
-        panelCampos.add(new JLabel("Teléfono:"));
+        panelCampos.add(new JLabel("Telefono:"));
         panelCampos.add(txtTelefono);
         panelCampos.add(new JLabel("Edad:"));
         panelCampos.add(txtEdad);

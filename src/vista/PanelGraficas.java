@@ -2,6 +2,7 @@ package vista;
 
 import modelo.Actividad;
 import modelo.Reserva;
+import utils.Colores;
 
 import javax.swing.*;
 import java.awt.*;
@@ -9,14 +10,6 @@ import java.util.List;
 
 public class PanelGraficas extends JPanel {
     private static final long serialVersionUID = 1L;
-
-    private static final Color[] COLORES_BARRAS = {
-            new Color(52, 152, 219),   // Azul
-            new Color(46, 204, 113),   // Verde
-            new Color(230, 126, 34),   // Naranja
-            new Color(155, 89, 182),   // Morado
-            new Color(231, 76, 60)     // Rojo
-    };
 
     private final List<Actividad> actividades;
     private final List<Reserva> reservas;
@@ -89,7 +82,7 @@ public class PanelGraficas extends JPanel {
             g2d.drawString(act.getNombre(), 40, yActual + 23);
 
             // Rectángulo coloreado de la barra
-            Color colorBarra = COLORES_BARRAS[i % COLORES_BARRAS.length];
+            Color colorBarra = Colores.PALETA_BARRAS[i % Colores.PALETA_BARRAS.length];
             g2d.setColor(colorBarra);
             g2d.fillRoundRect(margenIzquierdo, yActual, anchoBarra, altoBarra, 8, 8);
 
