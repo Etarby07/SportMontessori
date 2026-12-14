@@ -3,6 +3,8 @@ package utils;
 import javax.swing.*;
 import java.awt.*;
 
+// Hacemos esta clase para no estar escribiendo JOptionPane.showMessageDialog all el rato por los paneles,
+// así si queremos cambiar algo de los avisos lo tocamos aquí y listo
 public class Avisos {
 
     private Avisos() {

@@ -25,7 +25,7 @@ public class Ventana extends JFrame {
 
     private static final long serialVersionUID = 1L;
 
-    // Listas compartidas por toda la aplicación
+    // Listas compartidas por toda la aplicación (se pasan por referencia a los paneles pa que todos vean los mismos datos)
     private ArrayList<Socio> listaSocios;
     private ArrayList<Actividad> listaActividades;
     private ArrayList<Reserva> listaReservas;
@@ -103,6 +103,7 @@ public class Ventana extends JFrame {
         tabbedPane.addTab("Graficas", panelGraficas);
         tabbedPane.addTab("Ocupacion", panelOcupacion);
 
+        // Actualizamos cada pestaña justo cuando el usuario entra en ella en vez de ir avisando desde cada botón
         tabbedPane.addChangeListener(new ChangeListener() {
             @Override
             public void stateChanged(ChangeEvent e) {
@@ -210,6 +211,7 @@ public class Ventana extends JFrame {
         add(panelReproductor, BorderLayout.SOUTH);
     }
 
+    // Cargamos la fuente desde res/ y si por lo que sea no está el archivo ponemos Serif por defecto para que no pete
     private Font cargarFuenteLyrics(float tamanio) {
         try {
             File archivoFuente = new File("res/PlayfairDisplay-Italic.ttf");
@@ -227,6 +229,7 @@ public class Ventana extends JFrame {
         int pestania = tabbedPane.getSelectedIndex();
         String textoLyrics = Musiquita.obtenerLyrics(pestania);
 
+        // Ponemos modal = true para que no puedas tocar la ventana de atrás hasta cerrar esta
         JDialog dialogo = new JDialog(this, "Lyrics", true);
         dialogo.setSize(450, 420);
         dialogo.setLocationRelativeTo(this);
@@ -283,6 +286,7 @@ public class Ventana extends JFrame {
             int anchoMax = 550;
             int ancho = iconoOriginal.getIconWidth();
             int alto = iconoOriginal.getIconHeight();
+            // Redimensionamos manteniendo la proporción para que el meme no se deforme ni se salga de pantalla
             if (ancho > anchoMax) {
                 alto = (alto * anchoMax) / ancho;
                 ancho = anchoMax;

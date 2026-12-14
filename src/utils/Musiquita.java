@@ -6,6 +6,7 @@ import java.io.IOException;
 
 public class Musiquita {
 
+    // La hacemos estática pa tener solo una canción sonando a la vez en toda la app
     private static Clip clipActual;
 
     private Musiquita() {
@@ -18,6 +19,7 @@ public class Musiquita {
         try {
             File archivo = new File(rutaArchivo);
             if (archivo.exists()) {
+                // La librería de sonido de Java solo pilla .wav sin comprimir (los mp3 no le gustan), por eso los pasamos a wav
                 AudioInputStream audioStream = AudioSystem.getAudioInputStream(archivo);
                 clipActual = AudioSystem.getClip();
                 clipActual.open(audioStream);
@@ -34,6 +36,7 @@ public class Musiquita {
     public static void detener() {
         if (clipActual != null) {
             clipActual.stop();
+            // Cerramos el clip para liberar el recurso de audio y no dejar memoria pillada
             clipActual.close();
             clipActual = null;
         }

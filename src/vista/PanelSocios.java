@@ -139,6 +139,7 @@ public class PanelSocios extends JPanel {
             return;
         }
 
+        // Le pasamos la fila actual para que al comprobar duplicados se salte a sí mismo
         Socio actualizado = validarDatos(fila);
         if (actualizado != null) {
             socios.set(fila, actualizado);
@@ -149,6 +150,7 @@ public class PanelSocios extends JPanel {
     }
 
     private void darDeAlta() {
+        // Al ser alta nueva pasamos SIN_SELECCION (-1) para que revise toda la lista entera
         Socio nuevoSocio = validarDatos(SIN_SELECCION);
         if (nuevoSocio != null) {
             socios.add(nuevoSocio);

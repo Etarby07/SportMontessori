@@ -62,6 +62,8 @@ public class PanelReservas extends JPanel {
         JPanel panelCampos = new JPanel(new GridLayout(5, 2, 8, 8));
         panelCampos.setBorder(BorderFactory.createTitledBorder("Datos de la reserva"));
 
+        // Metemos los objetos Socio y Actividad directamente en el JComboBox (pinta su toString())
+        // para pillar luego el objeto entero sin tener que ir buscándolo por nombre
         comboSocio = new JComboBox<>();
         comboActividad = new JComboBox<>(actividades.toArray(new Actividad[0]));
         comboDia = new JComboBox<>(DIAS_SEMANA);
@@ -184,6 +186,7 @@ public class PanelReservas extends JPanel {
         if (fila == SIN_SELECCION) { // Si no hay ninguna fila marcada
             Avisos.mostrarAdvertencia(this, "Ninguna reserva seleccionada", "Selecciona primero una reserva de la tabla para cancelarla.");
         } else {
+            // Como no ordenamos ni filtramos la tabla, la posición de la fila coincide tal cual con el índice del ArrayList
             Reserva reservaSeleccionada = reservas.get(fila);
             if (Avisos.confirmar(this, "Confirmar cancelacion",
                     "¿Seguro que quieres cancelar la reserva de " + reservaSeleccionada.getSocio().getNombreCompleto() +
@@ -261,7 +264,8 @@ public class PanelReservas extends JPanel {
         }
     }
 
-    // Refrescamos el desplegable por si se han dado de alta o borrado socios en la otra pestaña
+    // Refrescamos el desplegable por si se han dado de alta o borrado socios en la otra pestaña,
+    // guardando antes el que estaba seleccionado para no perderlo al recargar
     public void cargarComboSocios() {
         Socio seleccionado = (Socio) comboSocio.getSelectedItem();
         comboSocio.removeAllItems();

@@ -15,6 +15,7 @@ public class PanelGraficas extends JPanel {
     private final List<Reserva> reservas;
 
     public PanelGraficas(List<Actividad> listaActividades, List<Reserva> listaReservas) {
+        // Recibimos las mismas listas de Ventana por referencia, así los cambios se ven aquí al momento
         this.actividades = listaActividades;
         this.reservas = listaReservas;
 
@@ -62,6 +63,7 @@ public class PanelGraficas extends JPanel {
         int yActual = 90;
         int altoBarra = 36;
         int separacion = 22;
+        // Usamos getWidth() para que si estiras la ventana la gráfica se adapte y no quede cortada
         int anchoMaximoBarra = getWidth() - margenIzquierdo - margenDerecho;
 
         // Línea vertical del eje Y
@@ -73,7 +75,7 @@ public class PanelGraficas extends JPanel {
             Actividad act = actividades.get(i);
             int plazasReservadas = calcularTotalPlazasActividad(act);
 
-            // Regla de tres para sacar el ancho en píxeles de esta barra
+            // Regla de tres para sacar el ancho en píxeles de esta barra (casteamos a double pa que no dé 0 al dividir enteros)
             int anchoBarra = (int) (((double) plazasReservadas / maxPlazas) * anchoMaximoBarra);
 
             // Nombre de la actividad a la izquierda
@@ -81,7 +83,7 @@ public class PanelGraficas extends JPanel {
             g2d.setFont(new Font("Arial", Font.BOLD, 13));
             g2d.drawString(act.getNombre(), 40, yActual + 23);
 
-            // Rectángulo coloreado de la barra
+            // Rectángulo coloreado de la barra (con el módulo % damos la vuelta al array de colores sin pasarnos de índice)
             Color colorBarra = Colores.PALETA_BARRAS[i % Colores.PALETA_BARRAS.length];
             g2d.setColor(colorBarra);
             g2d.fillRoundRect(margenIzquierdo, yActual, anchoBarra, altoBarra, 8, 8);

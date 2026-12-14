@@ -69,7 +69,8 @@ public class PanelOcupacion extends JPanel {
     }
 
     private void crearTimer() {
-        // Este timer se ejecutará cada 15 milisegundos para mover la barra 1% por tick hasta llegar al porcentajeObjetivo
+        // Usamos el Timer de Swing en vez de Thread.sleep() para no congelar la interfaz mientras sube la barra,
+        // además corre en el mismo hilo de Swing (EDT) y nos ahorra líos al llamar a repaint()
         timerAnimacion = new Timer(15, new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
@@ -80,6 +81,7 @@ public class PanelOcupacion extends JPanel {
                     porcentajeActual--;
                     repaint();
                 } else {
+                    // Paramos el timer al llegar para que no se quede ejecutando en bucle gastando CPU
                     timerAnimacion.stop();
                 }
             }
