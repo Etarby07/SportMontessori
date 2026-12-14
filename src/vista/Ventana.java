@@ -2,6 +2,7 @@ package vista;
 
 import java.awt.BorderLayout;
 import java.awt.Color;
+import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
@@ -9,21 +10,16 @@ import java.awt.GridLayout;
 import java.awt.Image;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 import java.io.File;
 import java.util.ArrayList;
-import javax.swing.BorderFactory;
-import javax.swing.ImageIcon;
-import javax.swing.JButton;
-import javax.swing.JFrame;
-import javax.swing.JLabel;
-import javax.swing.JMenu;
-import javax.swing.JMenuBar;
-import javax.swing.JMenuItem;
-import javax.swing.JPanel;
-import javax.swing.JTabbedPane;
-import javax.swing.SwingConstants;
+import javax.swing.*;
+import javax.swing.JDialog;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
+import javax.swing.JScrollPane;
+import javax.swing.JTextArea;
 
 import modelo.Actividad;
 import modelo.Reserva;
@@ -143,12 +139,14 @@ public class Ventana extends JFrame {
 
         JPanel panelIzquierda = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
         panelIzquierda.setOpaque(false);
+        panelIzquierda.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        panelIzquierda.setToolTipText("Pulsa aquí para leer el significado de la canción");
 
-        lblPortada = new JLabel("Sin portada", SwingConstants.CENTER);
-        lblPortada.setPreferredSize(new Dimension(44, 44));
+        lblPortada = new JLabel("[Audio]", SwingConstants.CENTER);
+        lblPortada.setPreferredSize(new Dimension(46, 46));
         lblPortada.setBorder(BorderFactory.createLineBorder(Color.GRAY));
 
-        JPanel panelTextos = new JPanel(new GridLayout(2, 1));
+        JPanel panelTextos = new JPanel(new GridLayout(3, 1));
         panelTextos.setOpaque(false);
         lblTituloCancion = new JLabel("Sin canción");
         lblTituloCancion.setFont(new Font("Arial", Font.BOLD, 13));
@@ -156,11 +154,39 @@ public class Ventana extends JFrame {
         lblAutorCancion.setFont(new Font("Arial", Font.ITALIC, 11));
         lblAutorCancion.setForeground(Color.DARK_GRAY);
 
+        JLabel lblIndicativo = new JLabel("Pulsa para ver significado");
+        lblIndicativo.setFont(new Font("Arial", Font.PLAIN, 10));
+        lblIndicativo.setForeground(new Color(41, 128, 185));
+
         panelTextos.add(lblTituloCancion);
         panelTextos.add(lblAutorCancion);
+        panelTextos.add(lblIndicativo);
 
         panelIzquierda.add(lblPortada);
         panelIzquierda.add(panelTextos);
+
+        panelIzquierda.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseClicked(MouseEvent e) {
+                mostrarSignificadoCancion();
+            }
+        });
+
+        JPanel panelDerecha = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 5));
+        panelDerecha.setOpaque(false);
+
+        JButton btnMeme = new JButton("?");
+        btnMeme.setFont(new Font("Arial", Font.BOLD, 14));
+        btnMeme.setBackground(new Color(241, 196, 15));
+        btnMeme.setForeground(Color.BLACK);
+        btnMeme.setFocusPainted(false);
+        btnMeme.setToolTipText("¿Por qué hay tantos if / else if?");
+        btnMeme.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                mostrarMemeIfElse();
+            }
+        });
 
         btnSilenciar = new JButton("Silenciar");
         btnSilenciar.addActionListener(new ActionListener() {
@@ -177,17 +203,73 @@ public class Ventana extends JFrame {
             }
         });
 
+        panelDerecha.add(btnMeme);
+        panelDerecha.add(btnSilenciar);
+
         panelReproductor.add(panelIzquierda, BorderLayout.WEST);
-        panelReproductor.add(btnSilenciar, BorderLayout.EAST);
+        panelReproductor.add(panelDerecha, BorderLayout.EAST);
 
         add(panelReproductor, BorderLayout.SOUTH);
+    }
+
+    private void mostrarSignificadoCancion() {
+        int pestania = tabbedPane.getSelectedIndex();
+        String textoSignificado = Musiquita.obtenerSignificado(pestania);
+
+        JDialog dialogo = new JDialog(this, "Significado de la canción", true);
+        dialogo.setSize(430, 260);
+        dialogo.setLocationRelativeTo(this);
+        dialogo.setLayout(new BorderLayout());
+
+        JTextArea areaTexto = new JTextArea(textoSignificado);
+        areaTexto.setEditable(false);
+        areaTexto.setLineWrap(true);
+        areaTexto.setWrapStyleWord(true);
+        areaTexto.setFont(new Font("Georgia", Font.ITALIC, 15));
+        areaTexto.setBackground(new Color(253, 251, 245));
+        areaTexto.setForeground(new Color(44, 62, 80));
+        areaTexto.setBorder(BorderFactory.createEmptyBorder(20, 24, 20, 24));
+
+        JScrollPane scroll = new JScrollPane(areaTexto);
+        scroll.setBorder(null);
+
+        dialogo.add(scroll, BorderLayout.CENTER);
+        dialogo.setVisible(true);
+    }
+    private void mostrarMemeIfElse() {
+        JDialog dialogoMeme = new JDialog(this, "Arquitectura avanzada", true);
+        dialogoMeme.setLayout(new BorderLayout(10, 10));
+
+        File archivoMeme = new File("res/if_elseif_meme.png");
+        if (archivoMeme.exists()) {
+            ImageIcon iconoOriginal = new ImageIcon("res/if_elseif_meme.png");
+            int anchoMax = 550;
+            int ancho = iconoOriginal.getIconWidth();
+            int alto = iconoOriginal.getIconHeight();
+            if (ancho > anchoMax) {
+                alto = (alto * anchoMax) / ancho;
+                ancho = anchoMax;
+            }
+            Image imgEscalada = iconoOriginal.getImage().getScaledInstance(ancho, alto, Image.SCALE_SMOOTH);
+            JLabel lblImagen = new JLabel(new ImageIcon(imgEscalada));
+            lblImagen.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+            dialogoMeme.add(lblImagen, BorderLayout.CENTER);
+        } else {
+            JLabel lblError = new JLabel("No se encontró res/if_elseif_meme.png", SwingConstants.CENTER);
+            lblError.setPreferredSize(new Dimension(350, 150));
+            dialogoMeme.add(lblError, BorderLayout.CENTER);
+        }
+
+        dialogoMeme.pack();
+        dialogoMeme.setLocationRelativeTo(this);
+        dialogoMeme.setVisible(true);
     }
 
     private void cambiarMusicaPestania(int pestania) {
         String rutaAudio = "";
         String rutaPortada = "";
 
-        // Pon aquí el nombre exacto de tus archivos: prefijo_nombrecancion_autorcancion.wav
+        // Nosotros usaremos la estructura para los nombres de audios nombrePestania_nombreSong_autor/autoresSong
         if (pestania == 0) {
             rutaAudio = "audios/socios_Scared_HalfAnOrange.wav";
             rutaPortada = "audios/socios.png";
@@ -217,8 +299,8 @@ public class Ventana extends JFrame {
         File imgFile = new File(rutaPortada);
         if (imgFile.exists()) {
             ImageIcon iconoOriginal = new ImageIcon(rutaPortada);
-            Image imgEscalada = iconoOriginal.getImage().getScaledInstance(44, 44, Image.SCALE_SMOOTH);
-            lblPortada.setIcon(new ImageIcon(imgEscalada));
+            Image imagenEscalada = iconoOriginal.getImage().getScaledInstance(44, 44, Image.SCALE_SMOOTH);
+            lblPortada.setIcon(new ImageIcon(imagenEscalada));
             lblPortada.setText("");
         } else {
             lblPortada.setIcon(null);

@@ -38,4 +38,23 @@ public class Musiquita {
             clipActual = null;
         }
     }
+    public static String obtenerSignificado(int pestania) {
+        if (pestania == 0) {
+            return "Scared - Half an Orange\n\n"
+                    + "Habla sobre el miedo a dar el primer paso y salir de la zona de confort, "
+                    + "recordando que dudar al empezar algo nuevo es completamente normal.";
+        } else if (pestania == 1) {
+            return "People Watching - Sam Fender\n\n"
+                    + "Retrata la empatía y la observación silenciosa de las historias de la gente "
+                    + "que nos rodea en el día a día, con un tono nostálgico pero lleno de humanidad.";
+        } else if (pestania == 2) {
+            return "Happy Xmas (War Is Over) - John Lennon\n\n"
+                    + "Un mensaje de paz, reflexión sobre el año que termina y esperanza "
+                    + "de cara al año nuevo.";
+        } else {
+            return "Mt. Whateverest - The F16s\n\n"
+                    + "Refleja el cansancio mental, la saturación diaria y la sensación de "
+                    + "intentar escalar una montaña interminable sin perder la calma.";
+        }
+    }
 }
