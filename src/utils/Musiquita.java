@@ -57,4 +57,22 @@ public class Musiquita {
                     + "intentar escalar una montaña interminable sin perder la calma.";
         }
     }
+    public static String obtenerLyrics(int pestania) {
+        if (pestania == 0) {
+            return "Scared - Half an Orange\n\n"
+                    + "Pega aquí la letra de Scared...\n"
+                    + "Segunda línea...";
+        } else if (pestania == 1) {
+            return "People Watching - Sam Fender\n\n"
+                    + "Pega aquí la letra de People Watching...\n"
+                    + "Segunda línea...";
+        } else if (pestania == 2) {
+            return "Happy Xmas (War Is Over) - John Lennon\n\n"
+                    + "So this is Christmas...\n"
+                    + "And what have you done...";
+        } else {
+            return "Mt. Whateverest - The F16s\n\n"
+                    + "Pega aquí la letra de Mt. Whateverest...";
+        }
+    }
 }

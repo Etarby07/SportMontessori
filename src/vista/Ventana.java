@@ -1,18 +1,12 @@
 package vista;
 
-import java.awt.BorderLayout;
-import java.awt.Color;
-import java.awt.Cursor;
-import java.awt.Dimension;
-import java.awt.FlowLayout;
-import java.awt.Font;
-import java.awt.GridLayout;
-import java.awt.Image;
+import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.io.File;
+import java.io.IOException;
 import java.util.ArrayList;
 import javax.swing.*;
 import javax.swing.JDialog;
@@ -139,14 +133,12 @@ public class Ventana extends JFrame {
 
         JPanel panelIzquierda = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
         panelIzquierda.setOpaque(false);
-        panelIzquierda.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-        panelIzquierda.setToolTipText("Pulsa aquí para leer el significado de la canción");
 
         lblPortada = new JLabel("[Audio]", SwingConstants.CENTER);
         lblPortada.setPreferredSize(new Dimension(46, 46));
         lblPortada.setBorder(BorderFactory.createLineBorder(Color.GRAY));
 
-        JPanel panelTextos = new JPanel(new GridLayout(3, 1));
+        JPanel panelTextos = new JPanel(new GridLayout(2, 1));
         panelTextos.setOpaque(false);
         lblTituloCancion = new JLabel("Sin canción");
         lblTituloCancion.setFont(new Font("Arial", Font.BOLD, 13));
@@ -154,26 +146,30 @@ public class Ventana extends JFrame {
         lblAutorCancion.setFont(new Font("Arial", Font.ITALIC, 11));
         lblAutorCancion.setForeground(Color.DARK_GRAY);
 
-        JLabel lblIndicativo = new JLabel("Pulsa para ver significado");
-        lblIndicativo.setFont(new Font("Arial", Font.PLAIN, 10));
-        lblIndicativo.setForeground(new Color(41, 128, 185));
-
         panelTextos.add(lblTituloCancion);
         panelTextos.add(lblAutorCancion);
-        panelTextos.add(lblIndicativo);
 
         panelIzquierda.add(lblPortada);
         panelIzquierda.add(panelTextos);
 
-        panelIzquierda.addMouseListener(new MouseAdapter() {
+        JPanel panelDerecha = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 5));
+        panelDerecha.setOpaque(false);
+
+        JButton btnSignificado = new JButton("Significado");
+        btnSignificado.addActionListener(new ActionListener() {
             @Override
-            public void mouseClicked(MouseEvent e) {
+            public void actionPerformed(ActionEvent e) {
                 mostrarSignificadoCancion();
             }
         });
 
-        JPanel panelDerecha = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 5));
-        panelDerecha.setOpaque(false);
+        JButton btnLyrics = new JButton("Lyrics");
+        btnLyrics.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                mostrarLyricsCancion();
+            }
+        });
 
         JButton btnMeme = new JButton("?");
         btnMeme.setFont(new Font("Arial", Font.BOLD, 14));
@@ -203,6 +199,8 @@ public class Ventana extends JFrame {
             }
         });
 
+        panelDerecha.add(btnSignificado);
+        panelDerecha.add(btnLyrics);
         panelDerecha.add(btnMeme);
         panelDerecha.add(btnSilenciar);
 
@@ -210,6 +208,45 @@ public class Ventana extends JFrame {
         panelReproductor.add(panelDerecha, BorderLayout.EAST);
 
         add(panelReproductor, BorderLayout.SOUTH);
+    }
+
+    private Font cargarFuenteLyrics(float tamanio) {
+        try {
+            File archivoFuente = new File("res/PlayfairDisplay-Italic.ttf");
+            if (archivoFuente.exists()) {
+                Font fuenteBase = Font.createFont(Font.TRUETYPE_FONT, archivoFuente);
+                return fuenteBase.deriveFont(tamanio);
+            }
+        } catch (FontFormatException | IOException ex) {
+            System.err.println("No se pudo cargar la fuente personalizada: " + ex.getMessage());
+        }
+        return new Font("Serif", Font.ITALIC, (int) tamanio);
+    }
+
+    private void mostrarLyricsCancion() {
+        int pestania = tabbedPane.getSelectedIndex();
+        String textoLyrics = Musiquita.obtenerLyrics(pestania);
+
+        JDialog dialogo = new JDialog(this, "Lyrics", true);
+        dialogo.setSize(450, 420);
+        dialogo.setLocationRelativeTo(this);
+        dialogo.setLayout(new BorderLayout());
+
+        JTextArea areaTexto = new JTextArea(textoLyrics);
+        areaTexto.setEditable(false);
+        areaTexto.setLineWrap(true);
+        areaTexto.setWrapStyleWord(true);
+        areaTexto.setFont(cargarFuenteLyrics(16f));
+        areaTexto.setBackground(new Color(250, 248, 242));
+        areaTexto.setForeground(new Color(34, 47, 62));
+        areaTexto.setBorder(BorderFactory.createEmptyBorder(20, 26, 20, 26));
+        areaTexto.setCaretPosition(0); // Para que el scroll empiece arriba del todo
+
+        JScrollPane scroll = new JScrollPane(areaTexto);
+        scroll.setBorder(null);
+
+        dialogo.add(scroll, BorderLayout.CENTER);
+        dialogo.setVisible(true);
     }
 
     private void mostrarSignificadoCancion() {
@@ -225,7 +262,7 @@ public class Ventana extends JFrame {
         areaTexto.setEditable(false);
         areaTexto.setLineWrap(true);
         areaTexto.setWrapStyleWord(true);
-        areaTexto.setFont(new Font("Georgia", Font.ITALIC, 15));
+        areaTexto.setFont(cargarFuenteLyrics(15f));
         areaTexto.setBackground(new Color(253, 251, 245));
         areaTexto.setForeground(new Color(44, 62, 80));
         areaTexto.setBorder(BorderFactory.createEmptyBorder(20, 24, 20, 24));
