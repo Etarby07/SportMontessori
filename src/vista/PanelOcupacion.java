@@ -42,7 +42,7 @@ public class PanelOcupacion extends JPanel {
 
     private void crearPanelControles() {
         JPanel panelSuperior = new JPanel(new FlowLayout(FlowLayout.CENTER, 15, 8));
-        panelSuperior.setBorder(BorderFactory.createTitledBorder("Consulta de ocupación en tiempo real"));
+        panelSuperior.setBorder(BorderFactory.createTitledBorder("Consulta de ocupacion en tiempo real"));
 
         comboActividad = new JComboBox<>(actividades.toArray(new Actividad[0]));
         comboDia = new JComboBox<>(DIAS_SEMANA);
@@ -61,7 +61,7 @@ public class PanelOcupacion extends JPanel {
 
         panelSuperior.add(new JLabel("Actividad:"));
         panelSuperior.add(comboActividad);
-        panelSuperior.add(new JLabel("Día:"));
+        panelSuperior.add(new JLabel("Dia:"));
         panelSuperior.add(comboDia);
         panelSuperior.add(lblDetalle);
 
